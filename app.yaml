@@ -1,0 +1,22 @@
+command:
+  - uvicorn
+  - app:app
+  - --host
+  - 0.0.0.0
+  - --port
+  - 8000
+
+env:
+  - name: DATABRICKS_HOST
+    value: https://fe-vm-ismailmakhlouf-demo-ws.cloud.databricks.com
+  - name: DATABRICKS_CLIENT_ID
+    value: f97e9f21-b729-4a4e-80b3-1136e512328d
+  - name: LAKEBASE_INSTANCE_NAME
+    value: vibe-coding-demo
+  - name: LAKEBASE_DB_NAME
+    value: vibe_coding
+  - name: MY_EMAIL
+    value: ismail.makhlouf@databricks.com
+
+# Note: DATABRICKS_CLIENT_SECRET should be added as a secret in Databricks Apps UI
+# Do not commit secrets to git!

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { width: 400px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #0a1628; color: #e8e8e8; padding: 16px; }
+    h1 { font-size: 16px; margin-bottom: 4px; color: #4ecdc4; }
+    .subtitle { font-size: 11px; color: #888; margin-bottom: 12px; }
+    .config { display: flex; gap: 8px; margin-bottom: 12px; align-items: center; }
+    .config label { font-size: 12px; }
+    .config input[type="text"] { flex: 1; padding: 6px 8px; border-radius: 6px; border: 1px solid #333; background: #162447; color: #e8e8e8; font-size: 12px; }
+    button { padding: 8px 16px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; }
+    #scanBtn { background: #4ecdc4; color: #0a1628; width: 100%; margin-bottom: 12px; }
+    #scanBtn:hover { background: #3dbdb5; }
+    #scanBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tabs-list { max-height: 200px; overflow-y: auto; margin-bottom: 12px; }
+    .tab-item { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #1e3050; font-size: 12px; }
+    .tab-item input { accent-color: #4ecdc4; }
+    .tab-title { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #processBtn { background: #e85a4f; color: white; width: 100%; margin-bottom: 12px; }
+    #processBtn:hover { background: #d14a40; }
+    #processBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .results { max-height: 300px; overflow-y: auto; }
+    .result-card { background: #162447; border-radius: 8px; padding: 10px; margin-bottom: 8px; }
+    .result-card h3 { font-size: 13px; color: #4ecdc4; margin-bottom: 4px; }
+    .result-card p { font-size: 11px; line-height: 1.5; color: #ccc; }
+    .result-card .key-points { margin-top: 6px; padding-left: 14px; }
+    .result-card .key-points li { font-size: 11px; color: #aaa; margin-bottom: 2px; }
+    .error { color: #e85a4f; font-size: 11px; }
+    .status { font-size: 11px; color: #888; margin-bottom: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h1>YouTube Batch Summarizer</h1>
+  <p class="subtitle">Summarize all your open YouTube tabs at once</p>
+
+  <div class="config">
+    <label>API:</label>
+    <input type="text" id="apiUrl" placeholder="http://localhost:8000" value="http://localhost:8000">
+  </div>
+
+  <button id="scanBtn">Scan Open YouTube Tabs</button>
+
+  <div id="tabsSection" class="hidden">
+    <div class="tabs-list" id="tabsList"></div>
+    <button id="processBtn">Summarize Selected</button>
+  </div>
+
+  <div id="status" class="status hidden"></div>
+  <div id="results" class="results"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

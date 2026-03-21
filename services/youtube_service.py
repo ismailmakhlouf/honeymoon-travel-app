@@ -8,9 +8,10 @@ import re
 import json
 import uuid
 import urllib.request
+import urllib.parse
 import urllib.error
 import base64
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Dict, Any, List, Optional
 from youtube_transcript_api import YouTubeTranscriptApi
 
@@ -222,3 +223,68 @@ def get_bookmark(bookmark_id: str) -> Optional[Dict[str, Any]]:
 def delete_bookmark(bookmark_id: str) -> bool:
     """Delete a bookmark. Returns True if found and deleted."""
     return _bookmarks.pop(bookmark_id, None) is not None
+
+
+# ---------------------------------------------------------------------------
+# Google Calendar link generation (zero API keys required)
+# ---------------------------------------------------------------------------
+
+def make_gcal_link(title: str, description: str = "", date_str: Optional[str] = None,
+                   duration_minutes: int = 60, location: str = "") -> str:
+    """
+    Build a Google Calendar 'Add Event' URL.  Opening this link in a browser
+    pre-fills a new event — works on desktop and mobile, no API key needed.
+    """
+    if date_str:
+        try:
+            start = datetime.fromisoformat(date_str)
+        except ValueError:
+            start = datetime.utcnow() + timedelta(days=1)
+    else:
+        start = datetime.utcnow() + timedelta(days=1)
+
+    end = start + timedelta(minutes=duration_minutes)
+
+    fmt = "%Y%m%dT%H%M%S"
+    dates = f"{start.strftime(fmt)}/{end.strftime(fmt)}"
+
+    params = {
+        "action": "TEMPLATE",
+        "text": title,
+        "dates": dates,
+        "details": description,
+        "location": location,
+    }
+    return "https://calendar.google.com/calendar/render?" + urllib.parse.urlencode(params)
+
+
+def make_gcal_links_for_action_items(
+    action_items: List[Dict[str, Any]], video_title: str = "", video_url: str = ""
+) -> List[Dict[str, Any]]:
+    """
+    Convert a list of action items into dicts that include a google_calendar_link.
+    """
+    events = []
+    for item in action_items:
+        desc_parts = []
+        if item.get("description"):
+            desc_parts.append(item["description"])
+        if video_title:
+            desc_parts.append(f"From video: {video_title}")
+        if video_url:
+            desc_parts.append(video_url)
+        description = "\n".join(desc_parts)
+
+        title = item.get("title", "Action item")
+        gcal_link = make_gcal_link(
+            title=title,
+            description=description,
+            date_str=item.get("suggested_date"),
+        )
+        events.append({
+            "title": title,
+            "description": description,
+            "suggested_date": item.get("suggested_date"),
+            "google_calendar_link": gcal_link,
+        })
+    return events

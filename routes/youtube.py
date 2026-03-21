@@ -15,6 +15,7 @@ from services.youtube_service import (
     get_bookmarks,
     get_bookmark,
     delete_bookmark,
+    make_gcal_links_for_action_items,
 )
 
 router = APIRouter(prefix="/api/youtube", tags=["youtube"])
@@ -152,21 +153,18 @@ def remove_bookmark(bookmark_id: str) -> Dict[str, str]:
 @router.post("/calendar-events")
 def extract_calendar_events(req: SummarizeRequest) -> Dict[str, Any]:
     """
-    Extract action items from a video and format them as calendar events.
-    Returns events ready to be added to Apple Calendar via Shortcuts.
+    Extract action items from a video and return them with clickable
+    Google Calendar links (no API key needed — just open the link).
     """
     try:
         transcript = get_transcript(req.url, language=req.language)
         summary = summarize_transcript(transcript["full_text"], transcript.get("title", ""))
 
-        events = []
-        for item in summary.get("action_items", []):
-            events.append({
-                "title": item.get("title", ""),
-                "description": f"{item.get('description', '')}\n\nFrom: {transcript.get('title', req.url)}",
-                "url": transcript.get("url", req.url),
-                "suggested_date": item.get("suggested_date"),
-            })
+        events = make_gcal_links_for_action_items(
+            summary.get("action_items", []),
+            video_title=transcript.get("title", ""),
+            video_url=transcript.get("url", req.url),
+        )
 
         return {
             "video_title": transcript.get("title", ""),

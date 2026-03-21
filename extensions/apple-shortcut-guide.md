@@ -1,111 +1,33 @@
-# Apple Shortcut: YouTube Transcript & Calendar
+# iOS Shortcut: Summarise Video from Share Sheet
 
-Set up two Siri Shortcuts that call your API to extract transcripts, summarise
-videos, and create calendar events — all triggered from the Share Sheet or by
-voice ("Hey Siri, summarise this video").
+A minimal Siri Shortcut so you can share a YouTube link from your phone
+and get a summary + Google Calendar links back.
 
----
+## Setup (one time)
 
-## Prerequisites
+1. Open **Shortcuts** app on your iPhone
+2. Tap **+** to create a new shortcut
+3. Name it **"Summarise Video"**
+4. Set **"Show in Share Sheet"** → ON, accept **URLs**
 
-- Your FastAPI server running and accessible (e.g. `https://your-server.com`)
-- iOS 16+ / macOS Ventura+
+## Shortcut Steps
 
----
-
-## Shortcut 1 — "Summarise YouTube Video"
-
-> Trigger: Share Sheet (share a YouTube link) **or** Siri voice command
-
-### Steps to create in the Shortcuts app
-
-1. **Receive** input from **Share Sheet** (accept **URLs**)
-2. **Set variable** `videoURL` to **Shortcut Input**
+1. **Receive URLs** from Share Sheet
+2. **URL** → `https://YOUR-SERVER/api/youtube/summarize`
 3. **Get Contents of URL**
-   - URL: `https://your-server.com/api/youtube/summarize`
-   - Method: **POST**
+   - Method: POST
    - Headers: `Content-Type: application/json`
-   - Request Body (JSON):
-     ```json
-     {
-       "url": videoURL,
-       "save_bookmark": true,
-       "tags": ["siri"]
-     }
-     ```
-4. **Get Dictionary Value** for key `summary` → set variable `summary`
-5. **Get Dictionary Value** for key `title` → set variable `title`
-6. **Get Dictionary Value** for key `key_points` → set variable `keyPoints`
-7. **Show Alert**: Title = `title`, Message = `summary` + newline + `keyPoints`
-8. *(Optional)* **Add to Notes** — append `summary` to a note called "YouTube Bookmarks"
+   - Body (JSON): `{"url": "Shortcut Input", "save_bookmark": true}`
+4. **Get Dictionary Value** → key `summary`
+5. **Show Alert** with the summary
 
-### Enable Siri
+That's it — 5 actions. Share any YouTube link → tap your shortcut → get the summary.
 
-- In Shortcut settings, give it the name **"Summarise YouTube Video"**
-- Say: *"Hey Siri, summarise YouTube video"* — it will ask you to paste a link
+To trigger by voice: say **"Hey Siri, summarise video"** and paste the link when prompted.
 
----
+## Tip: Open Google Calendar Links
 
-## Shortcut 2 — "YouTube to Calendar"
-
-> Extracts action items from a video and creates calendar events
-
-### Steps
-
-1. **Receive** input from **Share Sheet** (accept **URLs**)
-2. **Set variable** `videoURL` to **Shortcut Input**
-3. **Get Contents of URL**
-   - URL: `https://your-server.com/api/youtube/calendar-events`
-   - Method: **POST**
-   - Headers: `Content-Type: application/json`
-   - Request Body (JSON):
-     ```json
-     {
-       "url": videoURL
-     }
-     ```
-4. **Get Dictionary Value** for key `events` → set variable `events`
-5. **Repeat with Each** item in `events`:
-   - **Get Dictionary Value** for key `title` from **Repeat Item**
-   - **Get Dictionary Value** for key `description` from **Repeat Item**
-   - **Add New Event**:
-     - Title: `title`
-     - Notes: `description`
-     - Calendar: *choose your calendar*
-     - All Day: ON (or set specific time if `suggested_date` is present)
-6. **Show Alert**: "Created X calendar events from video"
-
----
-
-## Shortcut 3 — "Batch YouTube Summary" (bonus)
-
-> For when you've saved multiple links to a note or list
-
-1. **Ask for Input** — "Paste YouTube URLs (one per line)"
-2. **Split Text** by **New Lines**
-3. **Get Contents of URL**
-   - URL: `https://your-server.com/api/youtube/batch`
-   - Method: **POST**
-   - Body:
-     ```json
-     {
-       "urls": [the split list],
-       "summarize": true,
-       "save_bookmarks": true
-     }
-     ```
-4. **Get Dictionary Value** for key `results`
-5. **Repeat with Each** result:
-   - Show or save `title` + `summary`
-
----
-
-## Tips
-
-- **Siri voice trigger**: Name your shortcut something short like "Summarise Video"
-  so you can say "Hey Siri, summarise video"
-- **Automation**: Create a Personal Automation → "When I open YouTube" →
-  ask if you want to summarise the current video
-- **Share Sheet**: Enable "Show in Share Sheet" in the shortcut settings so it
-  appears when you share any YouTube link from Safari, Chrome, or the YouTube app
-- **Widgets**: Add the shortcut to your Home Screen for one-tap access
+If you also want calendar events, change the URL in step 2 to
+`.../api/youtube/calendar-events`. The response includes
+`google_calendar_link` for each action item — open those links
+in Chrome/Safari and they pre-fill a Google Calendar event.

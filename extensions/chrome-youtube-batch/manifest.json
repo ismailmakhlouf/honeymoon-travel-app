@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Batch Summarizer",
+  "version": "1.0.0",
+  "description": "Summarize all open YouTube tabs at once. Extracts transcripts, generates AI summaries, and saves bookmarks.",
+  "permissions": ["tabs", "storage"],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "48": "icon48.png"
+    }
+  },
+  "icons": {
+    "48": "icon48.png"
+  }
+}

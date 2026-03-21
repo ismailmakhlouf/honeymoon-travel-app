@@ -22,7 +22,9 @@ app = FastAPI(
 
 # Import and include routes
 from routes.travel import router as travel_router
+from routes.youtube import router as youtube_router
 app.include_router(travel_router)
+app.include_router(youtube_router)
 
 
 @app.get("/health")
